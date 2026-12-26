@@ -4,6 +4,13 @@ import { create } from "zustand";
 import { createJSONStorage, persist, type StateStorage } from "zustand/middleware";
 import type { TableHoverHit } from "@/lib/isometric-cafe";
 import {
+  DEFAULT_MASTER_CONFIG,
+  type MasterParamConfig,
+  clampParamsToMasterConfig,
+  cloneMasterConfig,
+  sanitizeMasterConfig,
+} from "@/lib/paramConfig";
+import {
   CURRENCIES,
   DEFAULT_PARAMS,
   PRESETS,
@@ -29,6 +36,7 @@ export type ParamUpdater = <K extends keyof SimulationParams>(
 export const STORAGE_SCENARIOS_KEY = "sales_forecast_scenarios_v1";
 export const STORAGE_LAST_PARAMS_KEY = "sales_forecast_last_params_v1";
 export const STORAGE_CURRENCY_KEY = "sales_forecast_currency_v1";
+export const STORAGE_MASTER_CONFIG_KEY = "sales_forecast_master_config_v1";
 export const ANALYTICS_UI_STORAGE_KEY = "sales_forecast_analytics_ui_v1";
 
 export const EMPTY_DAYS: DayResult[] = [];
@@ -95,6 +103,10 @@ function persistCurrencyToStorage(code: CurrencyCode) {
   writeStorage(STORAGE_CURRENCY_KEY, code);
 }
 
+function persistMasterConfigToStorage(next: MasterParamConfig) {
+  writeStorage(STORAGE_MASTER_CONFIG_KEY, JSON.stringify(next));
+}
+
 let reSimTimer: ReturnType<typeof setTimeout> | null = null;
 
 function clearPendingResim() {
@@ -108,6 +120,7 @@ export interface SimulationStore {
   // Core simulation state
   initialized: boolean;
   params: SimulationParams;
+  masterConfig: MasterParamConfig;
   currency: CurrencyCode;
   simResult: SimulationResult | null;
   selectedDayIdx: number;
@@ -120,6 +133,7 @@ export interface SimulationStore {
 
   // Feature UI state
   currencyMenuOpen: boolean;
+  settingsOpen: boolean;
   hoverHit: TableHoverHit | null;
   activeTab: StudioTab;
   scenarioName: string;
@@ -127,6 +141,12 @@ export interface SimulationStore {
 
   // Lifecycle
   initialize: () => void;
+
+  // Master config actions
+  openSettings: () => void;
+  closeSettings: () => void;
+  saveMasterConfig: (next: MasterParamConfig) => void;
+  resetMasterConfig: () => void;
 
   // Parameter & preset actions
   updateParam: ParamUpdater;
@@ -167,6 +187,7 @@ export const useSimulationStore = create<SimulationStore>()(
     (set, get) => ({
       initialized: false,
       params: DEFAULT_PARAMS,
+      masterConfig: cloneMasterConfig(DEFAULT_MASTER_CONFIG),
       currency: "INR",
       simResult: null,
       selectedDayIdx: 0,
@@ -178,6 +199,7 @@ export const useSimulationStore = create<SimulationStore>()(
       savedScenarios: [],
 
       currencyMenuOpen: false,
+      settingsOpen: false,
       hoverHit: null,
       activeTab: "schedule",
       scenarioName: "",
@@ -192,8 +214,14 @@ export const useSimulationStore = create<SimulationStore>()(
         let initialPreset: PresetConfig["id"] | null = "default";
         let initialCurrency: CurrencyCode = "INR";
         let initialScenarios: SavedScenario[] = [];
+        let initialMasterConfig: MasterParamConfig = cloneMasterConfig(DEFAULT_MASTER_CONFIG);
 
         try {
+          const rawMaster = readStorage(STORAGE_MASTER_CONFIG_KEY);
+          if (rawMaster) {
+            initialMasterConfig = sanitizeMasterConfig(JSON.parse(rawMaster));
+          }
+
           const rawCur = (readStorage(STORAGE_CURRENCY_KEY) ||
             readStorage("courtyard_bistro_currency_v1")) as CurrencyCode | null;
           if (rawCur && CURRENCIES[rawCur]) {
@@ -225,6 +253,7 @@ export const useSimulationStore = create<SimulationStore>()(
         set({
           initialized: true,
           params: initialParams,
+          masterConfig: initialMasterConfig,
           activePreset: initialPreset,
           currency: initialCurrency,
           savedScenarios: initialScenarios,
@@ -232,6 +261,66 @@ export const useSimulationStore = create<SimulationStore>()(
           selectedDayIdx: 0,
           simTime: 0,
         });
+      },
+
+      openSettings: () => set({ settingsOpen: true, currencyMenuOpen: false }),
+
+      closeSettings: () => set({ settingsOpen: false }),
+
+      saveMasterConfig: (rawNext) => {
+        const sanitized = sanitizeMasterConfig(rawNext);
+        persistMasterConfigToStorage(sanitized);
+
+        const curParams = get().params;
+        const { params: clampedParams, changedKeys } = clampParamsToMasterConfig(
+          curParams,
+          sanitized
+        );
+
+        if (changedKeys.length === 0) {
+          set({ masterConfig: sanitized, settingsOpen: false });
+          return;
+        }
+
+        persistParamsToStorage(clampedParams);
+        const allOpexOnly = changedKeys.every((k) => OPEX_ONLY_KEYS.has(k));
+        const curSim = get().simResult;
+
+        if (allOpexOnly && curSim) {
+          const financials = computeFinancialSummary(
+            curSim.summary.monthlyGrossSales,
+            curSim.days.length,
+            clampedParams
+          );
+          set({
+            masterConfig: sanitized,
+            params: clampedParams,
+            activePreset: detectMatchingPreset(clampedParams),
+            settingsOpen: false,
+            simResult: {
+              ...curSim,
+              params: clampedParams,
+              summary: { ...curSim.summary, ...financials },
+            },
+          });
+          return;
+        }
+
+        clearPendingResim();
+        const fresh = simulate(clampedParams);
+        set((state) => ({
+          masterConfig: sanitized,
+          params: clampedParams,
+          activePreset: detectMatchingPreset(clampedParams),
+          settingsOpen: false,
+          simResult: fresh,
+          selectedDayIdx: state.selectedDayIdx >= fresh.days.length ? 0 : state.selectedDayIdx,
+        }));
+      },
+
+      resetMasterConfig: () => {
+        const defaults = cloneMasterConfig(DEFAULT_MASTER_CONFIG);
+        get().saveMasterConfig(defaults);
       },
 
       updateParam: (key, value) => {

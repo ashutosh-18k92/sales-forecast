@@ -893,6 +893,119 @@ body {
   white-space: nowrap;
 }
 
+/* ---------- Monument Valley Value Stepper (− | value | +) ---------- */
+.value-stepper {
+  display: inline-flex;
+  align-items: stretch;
+  height: 22px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  overflow: hidden;
+  flex-shrink: 0;
+  box-shadow: 0 1px 2px rgba(42, 51, 61, 0.04);
+}
+
+.value-stepper.is-compact {
+  height: 21px;
+}
+
+.value-stepper.is-disabled {
+  opacity: 0.48;
+}
+
+.value-stepper-btn {
+  width: 21px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.value-stepper.is-compact .value-stepper-btn {
+  width: 19px;
+  font-size: 0.74rem;
+}
+
+.value-stepper-btn:first-child {
+  border-right: 1px solid var(--border-hairline);
+}
+
+.value-stepper-btn:last-child {
+  border-left: 1px solid var(--border-hairline);
+}
+
+.value-stepper-btn:hover:not(:disabled) {
+  background: var(--bg-subtle);
+  color: var(--accent-terracotta-dark);
+}
+
+.value-stepper-btn:active:not(:disabled) {
+  background: rgba(217, 119, 87, 0.16);
+}
+
+.value-stepper-btn:focus-visible {
+  outline: none;
+  background: rgba(217, 119, 87, 0.14);
+  color: var(--accent-terracotta-dark);
+}
+
+.value-stepper-btn:disabled {
+  opacity: 0.34;
+  cursor: not-allowed;
+}
+
+.value-stepper-readout {
+  min-width: 34px;
+  padding: 0 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.67rem;
+  font-weight: 600;
+  color: var(--accent-terracotta-dark);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.value-stepper.is-compact .value-stepper-readout {
+  min-width: 26px;
+  padding: 0 5px;
+  font-size: 0.65rem;
+}
+
+.dual-steppers {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.dual-stepper-sep {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.dual-stepper-unit {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--ink-muted);
+  margin-left: 1px;
+}
+
 .dual-slider {
   display: grid;
   grid-template-columns: 1.45fr 1fr;

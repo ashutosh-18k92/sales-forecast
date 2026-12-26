@@ -1,14 +1,15 @@
 "use client";
 
 import ParamInfoTooltip, { type ParamInfoTooltipProps } from "@/components/ParamInfoTooltip";
+import { type StepConfig, resolveSteps, snapToCoarseStep } from "./stepMath";
+import ValueStepper from "./ValueStepper";
 
-export interface RangeControlData {
+export interface RangeControlData extends StepConfig {
   id: string;
   label: string;
   valueText: string;
   min: number;
   max: number;
-  step: number;
   value: number;
   disabled?: boolean;
   isDerived?: boolean;
@@ -27,6 +28,15 @@ export interface RangeControlProps {
 }
 
 export default function RangeControl({ data, onChange, onInlineAction }: RangeControlProps) {
+  const { coarseStep, fineStep } = resolveSteps(data);
+
+  const handleSliderChange = (raw: number) => {
+    const snapped = snapToCoarseStep(raw, data.min, data.max, coarseStep);
+    if (snapped !== data.value) {
+      onChange(snapped);
+    }
+  };
+
   return (
     <div className={`control-row${data.isDerived ? " is-derived" : ""}`} id={data.rowId}>
       <div className="control-label">
@@ -44,17 +54,26 @@ export default function RangeControl({ data, onChange, onInlineAction }: RangeCo
             </button>
           )}
         </span>
-        <output>{data.valueText}</output>
+        <ValueStepper
+          value={data.value}
+          valueText={data.valueText}
+          min={data.min}
+          max={data.max}
+          fineStep={fineStep}
+          disabled={data.disabled || data.isDerived}
+          ariaLabel={data.label}
+          onChange={onChange}
+        />
       </div>
       <input
         type="range"
         id={data.id}
         min={data.min}
         max={data.max}
-        step={data.step}
+        step={fineStep}
         disabled={data.disabled}
         value={data.value}
-        onChange={(e) => onChange(Number(e.target.value))}
+        onChange={(e) => handleSliderChange(Number(e.target.value))}
       />
     </div>
   );

@@ -360,11 +360,11 @@ export function sanitizeParams(raw: Partial<SimulationParams>): SimulationParams
   p.SEATING_MODE = raw.SEATING_MODE === "classic" ? "classic" : "tables";
   p.ALLOW_TABLE_JOINING =
     raw.ALLOW_TABLE_JOINING === undefined ? DEFAULT_PARAMS.ALLOW_TABLE_JOINING : Boolean(raw.ALLOW_TABLE_JOINING);
-  p.OP_DAYS = Math.max(1, Math.min(90, Math.round(p.OP_DAYS)));
+  p.OP_DAYS = Math.max(1, Math.min(31, Math.round(p.OP_DAYS)));
   p.OP_HOURS_PER_DAY = Math.max(1, Math.min(24, Math.round(p.OP_HOURS_PER_DAY)));
   p.INGRESS = Math.max(1, Math.round(p.INGRESS));
   p.INGRESS_MARGIN = Math.max(0, Math.min(p.INGRESS - 1, Math.round(p.INGRESS_MARGIN)));
-  p.MAX_SITTING_CAPACITY = Math.max(4, Math.min(200, Math.round(p.MAX_SITTING_CAPACITY)));
+  p.MAX_SITTING_CAPACITY = Math.max(4, Math.min(500, Math.round(p.MAX_SITTING_CAPACITY)));
   p.MISC_MARGIN = Math.max(0, Math.min(100, Number(p.MISC_MARGIN)));
   p.ADDITIONAL_ORDERS = Math.max(0, Math.round(p.ADDITIONAL_ORDERS));
   p.GROUP_SIZE = Math.max(1, Math.round(p.GROUP_SIZE));
@@ -376,22 +376,22 @@ export function sanitizeParams(raw: Partial<SimulationParams>): SimulationParams
   p.EGRESS_MARGIN = Math.max(0, Math.min(p.EGRESS - 1, Math.round(p.EGRESS_MARGIN)));
   p.INDV_EXP = Math.max(0, Math.round(p.INDV_EXP));
   p.INDV_EXP_MARGIN = Math.max(0, Math.min(p.INDV_EXP, Math.round(p.INDV_EXP_MARGIN)));
-  p.STAFF_COUNT = Math.max(0, Math.min(60, Math.round(p.STAFF_COUNT)));
+  p.STAFF_COUNT = Math.max(0, Math.min(200, Math.round(p.STAFF_COUNT)));
   p.AVG_STAFF_SALARY = Math.max(0, Math.round(p.AVG_STAFF_SALARY));
   p.MONTHLY_RENT = Math.max(0, Math.round(p.MONTHLY_RENT));
   p.ELECTRICITY_BILL = Math.max(0, Math.round(p.ELECTRICITY_BILL));
   p.GAS_BILL = Math.max(0, Math.round(p.GAS_BILL));
-  p.TAX_RATE = Math.max(0, Math.min(50, Number(p.TAX_RATE)));
-  p.PROFIT_MARGIN = Math.max(1, Math.min(95, Number(p.PROFIT_MARGIN)));
-  p.TWO_SEAT_TABLES = Math.max(0, Math.min(20, Math.round(p.TWO_SEAT_TABLES)));
-  p.FOUR_SEAT_TABLES = Math.max(0, Math.min(20, Math.round(p.FOUR_SEAT_TABLES)));
-  p.PARTY_CORNER_SEATS = Math.max(0, Math.min(30, Math.round(p.PARTY_CORNER_SEATS)));
+  p.TAX_RATE = Math.max(0, Math.min(60, Number(p.TAX_RATE)));
+  p.PROFIT_MARGIN = Math.max(1, Math.min(99, Number(p.PROFIT_MARGIN)));
+  p.TWO_SEAT_TABLES = Math.max(0, Math.min(40, Math.round(p.TWO_SEAT_TABLES)));
+  p.FOUR_SEAT_TABLES = Math.max(0, Math.min(40, Math.round(p.FOUR_SEAT_TABLES)));
+  p.PARTY_CORNER_SEATS = Math.max(0, Math.min(100, Math.round(p.PARTY_CORNER_SEATS)));
   if (p.TWO_SEAT_TABLES === 0 && p.FOUR_SEAT_TABLES === 0 && p.PARTY_CORNER_SEATS < 10) {
     p.FOUR_SEAT_TABLES = 1;
   }
-  p.PARTY_BOOKINGS_PER_DAY = Math.max(0, Math.min(6, Math.round(p.PARTY_BOOKINGS_PER_DAY)));
+  p.PARTY_BOOKINGS_PER_DAY = Math.max(0, Math.min(20, Math.round(p.PARTY_BOOKINGS_PER_DAY)));
   p.FRIEND_JOIN_PROB = Math.max(0, Math.min(100, Math.round(p.FRIEND_JOIN_PROB)));
-  p.FRIEND_WAIT_TIME = Math.max(0, Math.min(60, Math.round(p.FRIEND_WAIT_TIME)));
+  p.FRIEND_WAIT_TIME = Math.max(0, Math.min(120, Math.round(p.FRIEND_WAIT_TIME)));
   return p;
 }
 
