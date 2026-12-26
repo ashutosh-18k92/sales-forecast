@@ -44,7 +44,7 @@ Project-specific rules and conventions for the **Sales Forecast** repository.
 1. **Do not modify `sales-forecast/`**: Leave the original hand-written scripts untouched and preserve exact mathematical parity in Classic Pool mode (`capacity_distribution`).
 2. **Client-side only**: Do not add databases, auth walls, or server-side API routes; keep `output: "export"` working cleanly.
 3. **Offline-safe builds**: Keep fonts loaded via `<link>` tags in `app/layout.tsx` rather than `next/font/google` so `npm run build` succeeds without external network access.
-4. **Non-scrollable parameter tabs**: The `Schedule`, `Tables`, and `Costs` tabs in `.studio-card` must fit cleanly inside the desktop viewport beside the isometric stage with no internal scrollbars (only the `Saved` tab may scroll).
+4. **Non-scrollable parameter tabs**: The `Schedule`, `Capacity`, and `Costs` tabs in `.studio-card` must fit cleanly inside the desktop viewport beside the isometric stage with no internal scrollbars (only the `Saved` tab may scroll).
 5. **Logical parameter grouping & tooltips**: Keep related parameter groups in separate tabs, and ensure every parameter control includes a `<ParamInfoTooltip />` describing what it means and what changes when adjusted.
 6. **Live OpEx recomputation**: Changing operational cost or margin parameters (`OPEX_ONLY_KEYS` in `store/simulationStore.ts`) must recalculate earnings and break-even live without re-rolling guest arrivals.
 7. **Visual aesthetic**: Maintain the calm, classy Monument Valley–inspired palette and understated animations — avoid flashy or cluttered UI effects.

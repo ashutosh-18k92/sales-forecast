@@ -25,6 +25,16 @@ const TablesTabView = memo(function TablesTabView() {
         <SegmentedControl data={model.seatingModel} onSelect={selectSeatingMode} />
       </div>
 
+      {!model.isTablesMode && (
+        <div className="param-section">
+          <h2 className="section-heading">Classic Pool Capacity</h2>
+          <RangeControl
+            data={model.classicCapacity}
+            onChange={(v) => updateParam("MAX_SITTING_CAPACITY", v)}
+          />
+        </div>
+      )}
+
       <div className={`table-rules-controls${!model.isTablesMode ? " is-disabled" : ""}`}>
         <div className="param-section">
           <h2 className="section-heading">{model.capacityHeading}</h2>

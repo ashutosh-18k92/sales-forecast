@@ -673,7 +673,7 @@ body {
 
 .studio-pane {
   display: none;
-  padding: 9px 14px 10px;
+  padding: 13px 16px 14px;
   flex: 1;
 }
 
@@ -693,8 +693,8 @@ body {
 }
 
 .param-section {
-  padding-bottom: 7px;
-  margin-bottom: 7px;
+  padding-bottom: 11px;
+  margin-bottom: 11px;
   border-bottom: 1px solid var(--border-hairline);
 }
 
@@ -705,7 +705,7 @@ body {
 }
 
 .section-heading {
-  margin: 0 0 5px;
+  margin: 0 0 8px;
   font-size: 0.67rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -717,7 +717,7 @@ body {
   display: flex;
   align-items: center;
   gap: 5px;
-  margin-bottom: 5px;
+  margin-bottom: 8px;
 }
 
 .section-heading-row .section-heading {
@@ -727,13 +727,13 @@ body {
 .param-grid-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px 12px;
+  gap: 11px 16px;
 }
 
 .param-grid-3 {
   display: grid;
   grid-template-columns: minmax(0, 0.86fr) minmax(0, 0.86fr) minmax(0, 1.28fr);
-  gap: 6px 10px;
+  gap: 10px 12px;
 }
 
 .param-grid-2 .control-row,
@@ -742,7 +742,7 @@ body {
 }
 
 .control-row {
-  margin-bottom: 6px;
+  margin-bottom: 11px;
 }
 
 .control-row:last-child {
@@ -753,8 +753,8 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 4px;
-  margin-bottom: 2px;
+  gap: 6px;
+  margin-bottom: 5px;
   font-size: 0.74rem;
 }
 

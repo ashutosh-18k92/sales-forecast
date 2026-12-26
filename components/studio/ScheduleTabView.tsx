@@ -6,20 +6,15 @@ import RangeControl from "@/components/ui/RangeControl";
 import { useScheduleTabModel } from "./useStudioModel";
 
 const ScheduleTabView = memo(function ScheduleTabView() {
-  const { active, model, updateParam, jumpToTables } = useScheduleTabModel();
+  const { active, model, updateParam } = useScheduleTabModel();
 
   return (
     <div className={`studio-pane studio-pane-params${active ? " active" : ""}`}>
       <div className="param-section">
-        <h2 className="section-heading">Schedule &amp; Capacity</h2>
-        <div className="param-grid-3">
+        <h2 className="section-heading">Schedule</h2>
+        <div className="param-grid-2">
           <RangeControl data={model.days} onChange={(v) => updateParam("OP_DAYS", v)} />
           <RangeControl data={model.hours} onChange={(v) => updateParam("OP_HOURS_PER_DAY", v)} />
-          <RangeControl
-            data={model.capacity}
-            onChange={(v) => updateParam("MAX_SITTING_CAPACITY", v)}
-            onInlineAction={jumpToTables}
-          />
         </div>
       </div>
 
@@ -57,13 +52,10 @@ const ScheduleTabView = memo(function ScheduleTabView() {
           onChangeBase={(v) => updateParam("INDV_EXP", v)}
           onChangeMargin={(v) => updateParam("INDV_EXP_MARGIN", v)}
         />
-        <div className="param-grid-2">
-          <RangeControl
-            data={model.additionalOrders}
-            onChange={(v) => updateParam("ADDITIONAL_ORDERS", v)}
-          />
-          <RangeControl data={model.miscMargin} onChange={(v) => updateParam("MISC_MARGIN", v)} />
-        </div>
+        <RangeControl
+          data={model.additionalOrders}
+          onChange={(v) => updateParam("ADDITIONAL_ORDERS", v)}
+        />
       </div>
     </div>
   );

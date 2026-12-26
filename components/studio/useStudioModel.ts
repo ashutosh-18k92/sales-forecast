@@ -22,7 +22,6 @@ import { PARAM_INFO } from "./paramInfo";
 export interface ScheduleTabModel {
   days: RangeControlData;
   hours: RangeControlData;
-  capacity: RangeControlData;
   ingress: DualRangeControlData;
   groupSize: DualRangeControlData;
   diningHeading: string;
@@ -32,12 +31,12 @@ export interface ScheduleTabModel {
   egressMargin: RangeControlData;
   individualSpend: DualRangeControlData;
   additionalOrders: RangeControlData;
-  miscMargin: RangeControlData;
 }
 
 export interface TablesTabModel {
   isTablesMode: boolean;
   seatingModel: SegmentedControlData;
+  classicCapacity: RangeControlData;
   capacityHeading: string;
   twoSeatTables: RangeControlData;
   fourSeatTables: RangeControlData;
@@ -74,7 +73,7 @@ const VALID_TABS = new Set<StudioTab>(["schedule", "tables", "costs", "scenarios
 export function buildStudioTabs(savedCount: number): TabOption[] {
   return [
     { id: "schedule", label: "Schedule" },
-    { id: "tables", label: "Tables" },
+    { id: "tables", label: "Capacity" },
     { id: "costs", label: "Costs" },
     { id: "scenarios", label: "Saved", badgeCount: savedCount },
   ];
@@ -93,9 +92,6 @@ export function buildScheduleTabModel(
   params: SimulationParams,
   currency: CurrencyCode
 ): ScheduleTabModel {
-  const isTablesMode = params.SEATING_MODE === "tables";
-  const { brokenDownCap } = getBrokenDownCapacity(params);
-
   return {
     days: {
       id: "p_OP_DAYS",
@@ -116,26 +112,6 @@ export function buildScheduleTabModel(
       step: 1,
       value: params.OP_HOURS_PER_DAY,
       info: PARAM_INFO.OP_HOURS_PER_DAY,
-    },
-    capacity: {
-      id: "p_MAX_SITTING_CAPACITY",
-      rowId: "classicCapacityRow",
-      label: "Capacity",
-      valueText: `${isTablesMode ? brokenDownCap : params.MAX_SITTING_CAPACITY} seats`,
-      min: 12,
-      max: 120,
-      step: 4,
-      value: isTablesMode
-        ? Math.min(120, Math.max(12, brokenDownCap))
-        : params.MAX_SITTING_CAPACITY,
-      isDerived: isTablesMode,
-      info: PARAM_INFO.MAX_SITTING_CAPACITY,
-      inlineAction: isTablesMode
-        ? {
-            label: "↗ Tables",
-            title: "Adjust 2-seaters, 4-seaters & Party Corner in Tables tab",
-          }
-        : undefined,
     },
     ingress: {
       label: "Arrival Interval",
@@ -260,16 +236,6 @@ export function buildScheduleTabModel(
       value: params.ADDITIONAL_ORDERS,
       info: PARAM_INFO.ADDITIONAL_ORDERS,
     },
-    miscMargin: {
-      id: "p_MISC_MARGIN",
-      label: "Misc. Margin",
-      valueText: `${params.MISC_MARGIN}%`,
-      min: 0,
-      max: 35,
-      step: 1,
-      value: params.MISC_MARGIN,
-      info: PARAM_INFO.MISC_MARGIN,
-    },
   };
 }
 
@@ -295,6 +261,16 @@ export function buildTablesTabModel(
       caption: isTablesMode
         ? "Exclusive tables, mixed joining for parties < 10, advance-booked Party Corner for 10+, and friend reunions."
         : "Original index.js seat-pool model: any vacant seat can be immediately filled by arriving guests.",
+    },
+    classicCapacity: {
+      id: "p_MAX_SITTING_CAPACITY",
+      label: "Max Seating Capacity",
+      valueText: `${params.MAX_SITTING_CAPACITY} seats`,
+      min: 12,
+      max: 120,
+      step: 4,
+      value: params.MAX_SITTING_CAPACITY,
+      info: PARAM_INFO.MAX_SITTING_CAPACITY,
     },
     capacityHeading: `Capacity Breakdown (${params.TWO_SEAT_TABLES}×2 + ${params.FOUR_SEAT_TABLES}×4 + ${partyActiveCap} = ${brokenDownCap})`,
     twoSeatTables: {
@@ -557,12 +533,10 @@ export function useScheduleTabModel() {
   const params = useSimulationStore((s) => s.params);
   const currency = useSimulationStore((s) => s.currency);
   const updateParam = useSimulationStore((s) => s.updateParam);
-  const changeTab = useSimulationStore((s) => s.changeTab);
 
   const model = useMemo(() => buildScheduleTabModel(params, currency), [params, currency]);
-  const jumpToTables = useCallback(() => changeTab("tables"), [changeTab]);
 
-  return { active, model, updateParam, jumpToTables };
+  return { active, model, updateParam };
 }
 
 export function useTablesTabModel() {

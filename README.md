@@ -35,7 +35,7 @@ Built with **Next.js 15 (App Router, static export)**, **React 19**, **TypeScrip
 │   ├── ui/                      # 19 domain-agnostic reusable UI primitives
 │   ├── topbar/                  # Header interface hook, monument emblem & view
 │   ├── stage/                   # Isometric canvas adapter (transient 60 FPS), playback & view
-│   ├── studio/                  # Schedule, Tables, Costs & Saved tabs + param metadata
+│   ├── studio/                  # Schedule, Capacity, Costs & Saved tabs + param metadata
 │   ├── kpi/                     # 6-card KPI view-model & grid view
 │   └── analytics/               # Occupancy/daily chart adapters, ledger mapper & view
 ├── store/

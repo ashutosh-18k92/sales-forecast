@@ -16,7 +16,7 @@ export const PARAM_INFO = {
   MAX_SITTING_CAPACITY: {
     label: "Seating Capacity",
     description:
-      "Total seats available. Editable directly in Classic Pool mode; in Realistic Tables mode it is summed from your 2-seaters, 4-seaters, and Party Corner.",
+      "Total seat pool available in Classic Pool (index.js) mode where any empty seat fills immediately.",
     impact:
       "More seats reduce turned-away parties during rush windows and lift peak occupancy and sales.",
   },
@@ -72,12 +72,6 @@ export const PARAM_INFO = {
       "Extra non-seated daily revenue (takeaway, delivery, catering, or counter add-ons) added per operating day.",
     impact:
       "Increases daily and monthly sales linearly with Operating Days regardless of dine-in seating limits.",
-  },
-  MISC_MARGIN: {
-    label: "Misc. Margin",
-    description:
-      "Percentage buffer/uplift applied on top of daily sales for miscellaneous charges or extras.",
-    impact: "Higher values lift projected daily and monthly sales proportionally.",
   },
   SEATING_MODE: {
     label: "Seating Model",
