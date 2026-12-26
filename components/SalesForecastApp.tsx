@@ -54,7 +54,7 @@ export default function SalesForecastApp() {
   const [playing, setPlaying] = useState(true);
   const [speed, setSpeed] = useState(9);
   const [tourMonth, setTourMonth] = useState(false);
-  const [activeTab, setActiveTab] = useState<StudioTab>("params");
+  const [activeTab, setActiveTab] = useState<StudioTab>("schedule");
   const [activePreset, setActivePreset] = useState<PresetConfig["id"] | null>("default");
   const [savedScenarios, setSavedScenarios] = useState<SavedScenario[]>([]);
 

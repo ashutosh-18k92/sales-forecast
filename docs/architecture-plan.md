@@ -1,0 +1,98 @@
+# Frontend Architecture Plan — Layered UI & Zustand State
+
+This document records the target client-side architecture for **Sales Forecast**, designed to maximize readability, decouple domain data from HTML markup, and eliminate unnecessary 60 FPS React re-renders.
+
+---
+
+## Core Design Principles
+
+1. **Three-Layer Separation**:
+   - **Store Layer (`store/`)**: Owns live reactive state and client-side UI persistence via **Zustand** (using modular slices so features merge cleanly over time).
+   - **Interface / View-Model Layer (`components/<feature>/use*Model.ts`)**: Subscribes to Zustand, formats domain values into plain typed **data objects**, and exposes action handlers. All simulation formatting (`formatAmount`, `formatClock`, conditional tag classes, labels) stays here.
+   - **Presentational UI Primitives (`components/ui/`)**: Pure, reusable HTML components (`ChartCard`, `PillBadge`, `CanvasBox`, `CollapsibleCard`, `DataTable`, etc.) that render structured data objects and have **zero** imports from `@/lib/simulation` or `store/`.
+
+2. **Transient Subscriptions for High-Frequency Animation (60 FPS)**:
+   - The simulation clock (`simTime`) advances on `requestAnimationFrame`.
+   - Canvas renderers (such as `OccupancyChartCanvas` and, in later phases, `CafeStage`) subscribe **transiently** via `store.subscribe(...)` rather than React selectors, preventing 60 FPS re-renders across tables, charts, and layout shells.
+
+3. **Static-Export Safe Persistence**:
+   - Next.js runs with `output: "export"` (100% client-side, zero backend).
+   - Any Zustand `persist` store uses `partialize` (storing only serializable preferences/state), `skipHydration: true`, and a single client-side `rehydrate()` call inside `useEffect` on mount to prevent SSR/hydration mismatches.
+
+4. **Visual Parity**:
+   - Reusable UI primitives reuse the Monument Valley CSS tokens and classes in `app/globals.css`.
+
+---
+
+## Target Data Flow
+
+```mermaid
+flowchart TD
+    App["SalesForecastApp (Phase 1: useState; Phase 2+: thin shell)"]
+    Bridge["Feature Entry Bridge (e.g. AnalyticsSection.tsx)"]
+    Store["store/ (Zustand slices + safe persist)"]
+    Hook["Interface Layer (useAnalyticsModel / view-model mappers)"]
+    View["Memoized Feature View (AnalyticsView.tsx)"]
+    UI["components/ui/ (ChartCard, PillBadge, CanvasBox, CollapsibleCard, DataTable)"]
+    Canvas["Canvas Adapters (transient simTime subscription @ 60 FPS)"]
+
+    App --> Bridge
+    Bridge -->|"sync state & simTime"| Store
+    Store -->|"reactive domain & UI state"| Hook
+    Store -.->|"transient subscribe (simTime)"| Canvas
+    Hook -->|"typed view-model data objects"| View
+    View --> UI
+    View --> Canvas
+```
+
+---
+
+## Directory Blueprint
+
+```text
+store/
+└── analyticsStore.ts              # Phase 1 slice-ready Zustand store (merges into app store later)
+
+components/
+├── ui/                            # Generic, domain-agnostic UI primitives
+│   ├── PillBadge.tsx              # Header/status pill badge
+│   ├── ChartCard.tsx              # Card shell (title, subtitle, PillBadge, body slot)
+│   ├── CanvasBox.tsx              # Responsive high-DPI <canvas> container + resize lifecycle
+│   ├── CollapsibleCard.tsx        # Accessible button-driven disclosure card (lazy body mount)
+│   └── DataTable.tsx              # Object-driven generic table (columns + formatted cells)
+├── analytics/                     # Phase 1 blueprint feature
+│   ├── useAnalyticsModel.ts       # Interface hook + pure buildAnalyticsViewModel() mapper
+│   ├── OccupancyChartCanvas.tsx   # OccupancyChart adapter with transient 60 FPS simTime sub
+│   ├── DailySalesChartCanvas.tsx  # DailySalesChart adapter
+│   └── AnalyticsView.tsx          # React.memo declarative composition of UI primitives
+└── AnalyticsSection.tsx           # Thin prop-to-store sync bridge (keeps public API stable)
+```
+
+---
+
+## Phased Rollout Roadmap
+
+### Phase 1 — `AnalyticsSection` Blueprint *(Current)*
+- Install `zustand`.
+- Create `store/analyticsStore.ts` using a slice-ready pattern (`createAnalyticsSlice`) with persisted `ledgerExpanded` (`sales_forecast_analytics_ui_v1`, `skipHydration: true`).
+- Extract reusable UI primitives in `components/ui/`: `PillBadge`, `ChartCard`, `CanvasBox`, `CollapsibleCard`, `DataTable`.
+- Implement the interface layer (`useAnalyticsModel.ts` + pure `buildAnalyticsViewModel`), canvas adapters (`OccupancyChartCanvas`, `DailySalesChartCanvas`), and memoized `AnalyticsView`.
+- Convert `components/AnalyticsSection.tsx` into a thin prop-sync bridge so `SalesForecastApp.tsx` requires zero changes in Phase 1 while eliminating 60 FPS re-renders inside analytics.
+
+### Phase 2 — Shared Simulation Store & Remaining Sections *(Future)*
+- Promote `params`, `currency`, `simResult`, `selectedDayIdx`, `simTime`, playback controls, and `savedScenarios` from `SalesForecastApp.tsx` into unified Zustand slices alongside `createAnalyticsSlice`.
+- Remove the prop-sync bridge in `AnalyticsSection.tsx` once the shared store is the single source of truth.
+- Apply the same **Store → Interface Hook → `components/ui/`** pattern sequentially to:
+  1. `KpiGrid` (using a reusable `MetricCard` primitive)
+  2. `TopBar` (using reusable `ChipGroup` and `PopoverSelect` primitives)
+  3. `CafeStage` (connecting `IsometricCafeRenderer` via `CanvasBox` + transient `simTime` subscription)
+  4. `ParameterStudio` (using reusable `RangeControl`, `DualRangeControl`, `SegmentedControl`, and `ToggleSwitch` primitives)
+
+---
+
+## Conventions for New Features
+
+- **Never put domain formatting in `components/ui/`**: Format currencies, clocks, percentages, and semantic CSS tags in `use*Model.ts` view-model builders.
+- **Keep pure view-model builders exported**: Exporting `build*ViewModel(...)` alongside `use*Model()` makes data transformations straightforward to read and unit-test without mounting React.
+- **Avoid subscribing React components to `simTime`**: Prefer `store.subscribe(...)` inside canvas adapters or integer-minute selectors when displaying minute-level readouts.
+- **Preserve `AGENTS.md` invariants**: Keep `sales-forecast/` untouched, maintain offline-safe static export builds, and verify with `npm run typecheck` when `next dev` may be running.

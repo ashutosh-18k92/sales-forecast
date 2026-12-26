@@ -713,6 +713,17 @@ body {
   font-weight: 600;
 }
 
+.section-heading-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 5px;
+}
+
+.section-heading-row .section-heading {
+  margin-bottom: 0;
+}
+
 .param-grid-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -721,7 +732,7 @@ body {
 
 .param-grid-3 {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 0.86fr) minmax(0, 1.28fr);
   gap: 6px 10px;
 }
 
@@ -741,16 +752,131 @@ body {
 .control-label {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   gap: 4px;
   margin-bottom: 2px;
   font-size: 0.74rem;
+}
+
+.control-label-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
 }
 
 .control-label label {
   color: var(--ink-primary);
   font-weight: 500;
   white-space: nowrap;
+}
+
+.info-icon-btn {
+  width: 15px;
+  height: 15px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  cursor: help;
+  flex-shrink: 0;
+  transition: color 0.16s ease, background 0.16s ease, transform 0.16s ease;
+}
+
+.info-icon-btn:hover,
+.info-icon-btn:focus-visible {
+  color: var(--accent-terracotta-dark);
+  background: rgba(217, 119, 87, 0.14);
+  outline: none;
+}
+
+.info-icon-btn:focus-visible {
+  box-shadow: 0 0 0 2px rgba(217, 119, 87, 0.35);
+}
+
+.param-tooltip {
+  position: fixed;
+  z-index: 200;
+  width: 264px;
+  max-width: calc(100vw - 24px);
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(42, 51, 61, 0.96);
+  color: #faf7f2;
+  border: 1px solid rgba(255, 253, 249, 0.12);
+  box-shadow: 0 12px 28px rgba(28, 34, 40, 0.24), 0 2px 6px rgba(28, 34, 40, 0.12);
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  line-height: 1.44;
+  animation: paramTooltipFade 0.14s ease-out;
+}
+
+.param-tooltip-top {
+  transform: translateY(-100%);
+}
+
+.param-tooltip-bottom {
+  transform: translateY(0);
+}
+
+.param-tooltip-arrow {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: rgba(42, 51, 61, 0.96);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.param-tooltip-top .param-tooltip-arrow {
+  bottom: -4px;
+  border-right: 1px solid rgba(255, 253, 249, 0.12);
+  border-bottom: 1px solid rgba(255, 253, 249, 0.12);
+}
+
+.param-tooltip-bottom .param-tooltip-arrow {
+  top: -4px;
+  border-left: 1px solid rgba(255, 253, 249, 0.12);
+  border-top: 1px solid rgba(255, 253, 249, 0.12);
+}
+
+.param-tooltip-title {
+  color: #f4d3a1;
+  font-weight: 600;
+  font-size: 0.77rem;
+  margin-bottom: 4px;
+}
+
+.param-tooltip-desc {
+  margin: 0 0 6px;
+  color: rgba(250, 247, 242, 0.92);
+}
+
+.param-tooltip-impact {
+  margin: 0;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 253, 249, 0.12);
+  color: rgba(250, 247, 242, 0.84);
+  font-size: 0.71rem;
+}
+
+.param-tooltip-impact span {
+  color: #f0a487;
+  font-weight: 600;
+}
+
+@keyframes paramTooltipFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .label-hint {
@@ -882,20 +1008,34 @@ body {
   pointer-events: none;
 }
 
+.table-rules-controls.is-disabled .info-icon-btn {
+  pointer-events: auto;
+}
+
 .toggle-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
   margin-top: 8px;
-  cursor: pointer;
   user-select: none;
 }
 
-.toggle-row span:first-child {
+.toggle-row > span:first-child {
   display: flex;
   flex-direction: column;
   gap: 1px;
+}
+
+.toggle-row label {
+  cursor: pointer;
+}
+
+.toggle-switch {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
 }
 
 .toggle-row strong {
@@ -1279,6 +1419,12 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .ledger-summary {
+  width: 100%;
+  border: none;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  color: inherit;
   list-style: none;
   padding: 15px 18px;
   display: flex;
@@ -1286,6 +1432,11 @@ input[type="range"]::-moz-range-thumb {
   align-items: center;
   cursor: pointer;
   user-select: none;
+}
+
+.ledger-summary:focus-visible {
+  outline: 2px solid rgba(217, 119, 87, 0.45);
+  outline-offset: -2px;
 }
 
 .ledger-summary::-webkit-details-marker {
