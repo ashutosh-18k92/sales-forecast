@@ -53,7 +53,8 @@ flowchart TD
 store/
 ├── analyticsStore.ts              # Slice-ready Zustand store for Analytics
 ├── kpiStore.ts                    # Slice-ready Zustand store for KPI metrics
-└── topBarStore.ts                 # Slice-ready Zustand store for TopBar controls
+├── topBarStore.ts                 # Slice-ready Zustand store for TopBar controls
+└── stageStore.ts                  # Slice-ready Zustand store for Isometric Stage & playback
 
 components/
 ├── ui/                            # Generic, domain-agnostic UI primitives
@@ -65,7 +66,11 @@ components/
 │   ├── MetricCard.tsx             # Object-driven KPI metric card (label, value, badge, subtitle)
 │   ├── ChipGroup.tsx              # Object-driven selectable chip bar
 │   ├── PopoverSelect.tsx          # Accessible popover dropdown selector
-│   └── ActionButton.tsx           # Object-driven primary/secondary/subtle button
+│   ├── ActionButton.tsx           # Object-driven primary/secondary/subtle button
+│   ├── StatusPills.tsx            # Status pill strip (day, clock, capacity)
+│   ├── LegendList.tsx             # Color-dot legend strip
+│   ├── LiveTicker.tsx             # Floating live metric ticker overlay
+│   └── HoverTooltipCard.tsx       # Positioned hover tooltip card
 ├── analytics/                     # Blueprint feature 1 (completed)
 │   ├── useAnalyticsModel.ts       # Interface hook + pure buildAnalyticsViewModel() mapper
 │   ├── OccupancyChartCanvas.tsx   # OccupancyChart adapter with transient 60 FPS simTime sub
@@ -78,25 +83,29 @@ components/
 │   ├── useTopBarModel.ts          # Interface hook + pure buildTopBarViewModel() mapper
 │   ├── BrandMark.tsx              # Monument emblem + brand title/subtitle
 │   └── TopBarView.tsx             # React.memo header composed from UI primitives
+├── stage/                         # Blueprint feature 4 (completed)
+│   ├── useStageModel.ts           # Interface hooks + pure header/ticker/tooltip/playback mappers
+│   ├── IsometricStageCanvas.tsx   # IsometricCafeRenderer adapter with transient 60 FPS simTime sub
+│   ├── StagePlaybackBar.tsx       # Quantized scrubber, speed controls & Tour Month button
+│   └── StageView.tsx              # React.memo stage composition
 ├── AnalyticsSection.tsx           # Thin prop-to-store sync bridge (keeps public API stable)
 ├── KpiGrid.tsx                    # Thin prop-to-store sync bridge (keeps public API stable)
-└── TopBar.tsx                     # Thin prop-to-store sync bridge (keeps public API stable)
+├── TopBar.tsx                     # Thin prop-to-store sync bridge (keeps public API stable)
+└── CafeStage.tsx                  # Thin prop-to-store sync bridge (keeps public API stable)
 ```
 
 ---
 
 ## Phased Rollout Roadmap
 
-### Phase 1 — `AnalyticsSection`, `KpiGrid` & `TopBar` Blueprints *(Completed)*
+### Phase 1 — `AnalyticsSection`, `KpiGrid`, `TopBar` & `CafeStage` Blueprints *(Completed)*
 - Installed `zustand`.
-- Created slice-ready stores: `store/analyticsStore.ts` (`createAnalyticsSlice` + persisted `ledgerExpanded`), `store/kpiStore.ts` (`createKpiSlice`), and `store/topBarStore.ts` (`createTopBarSlice`).
-- Extracted reusable UI primitives in `components/ui/`: `PillBadge`, `ChartCard`, `CanvasBox`, `CollapsibleCard`, `DataTable`, `MetricCard`, `ChipGroup`, `PopoverSelect`, `ActionButton`.
-- Implemented interface layers (`useAnalyticsModel.ts`, `useKpiModel.ts`, `useTopBarModel.ts`), canvas adapters, and memoized views (`AnalyticsView`, `KpiView`, `TopBarView`) behind thin prop-sync bridges so `SalesForecastApp.tsx` requires zero changes yet and none of these sections re-render at 60 FPS.
+- Created slice-ready stores: `store/analyticsStore.ts` (`createAnalyticsSlice` + persisted `ledgerExpanded`), `store/kpiStore.ts` (`createKpiSlice`), `store/topBarStore.ts` (`createTopBarSlice`), and `store/stageStore.ts` (`createStageSlice` + transient 60 FPS `simTime` + live `hoverHit`).
+- Extracted reusable UI primitives in `components/ui/`: `PillBadge`, `ChartCard`, `CanvasBox`, `CollapsibleCard`, `DataTable`, `MetricCard`, `ChipGroup`, `PopoverSelect`, `ActionButton`, `StatusPills`, `LegendList`, `LiveTicker`, `HoverTooltipCard`.
+- Implemented interface layers, transient 60 FPS canvas adapters, and memoized views behind thin prop-sync bridges so `SalesForecastApp.tsx` requires zero changes yet while isolating 60 FPS frames strictly to Canvas 2D and quantized overlays.
 
-### Phase 2 — Shared Simulation Store & Remaining Sections *(Next)*
-- Apply the same **Store → Interface Hook → `components/ui/`** pattern sequentially to:
-  1. `CafeStage` (connecting `IsometricCafeRenderer` via `CanvasBox` + transient `simTime` subscription)
-  2. `ParameterStudio` (using reusable `RangeControl`, `DualRangeControl`, `SegmentedControl`, and `ToggleSwitch` primitives)
+### Phase 2 — `ParameterStudio` & Unified Root Simulation Store *(Next)*
+- Apply the same **Store → Interface Hook → `components/ui/`** pattern to `ParameterStudio` (using reusable `RangeControl`, `DualRangeControl`, `SegmentedControl`, and `ToggleSwitch` primitives).
 - Promote `params`, `currency`, `simResult`, `selectedDayIdx`, `simTime`, playback controls, and `savedScenarios` from `SalesForecastApp.tsx` into a unified root Zustand store composed from all slices, removing the temporary prop-sync bridges.
 
 ---
