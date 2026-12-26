@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { useSimulationStore } from "@/store/simulationStore";
 import AnalyticsView from "./analytics/AnalyticsView";
 import KpiView from "./kpi/KpiView";
+import SettingsDrawer from "./settings/SettingsDrawer";
 import StageView from "./stage/StageView";
 import StudioView from "./studio/StudioView";
 import TopBarView from "./topbar/TopBarView";
@@ -44,6 +45,7 @@ export default function SalesForecastApp() {
 
       <KpiView />
       <AnalyticsView />
+      <SettingsDrawer />
     </div>
   );
 }

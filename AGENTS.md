@@ -24,15 +24,17 @@ Project-specific rules and conventions for the **Sales Forecast** repository.
 
 - `app/layout.tsx` — Root layout, `<link>` Google Fonts (`Outfit`, `JetBrains Mono`), and `<Analytics />`.
 - `app/globals.css` — Monument Valley design tokens, layout grid, parameter studio, and tooltip styles.
-- `components/SalesForecastApp.tsx` — Prop-free layout shell that hydrates `useSimulationStore` once on mount and mounts the 5 feature views directly.
+- `components/SalesForecastApp.tsx` — Prop-free layout shell that hydrates `useSimulationStore` once on mount and mounts the 5 feature views + `SettingsDrawer` directly.
+- `components/settings/` — Slide-over Master Parameter Configuration drawer (`SettingsDrawer.tsx`) and draft/validation interface hook (`useSettingsModel.ts`).
 - `components/studio/` — Parameter metadata (`paramInfo.ts`), interface layer (`useStudioModel.ts`), four tab views (`ScheduleTabView.tsx`, `TablesTabView.tsx`, `CostsTabView.tsx`, `ScenariosTabView.tsx`), and memoized shell (`StudioView.tsx`).
 - `components/ParamInfoTooltip.tsx` — Portal-rendered hover/focus info tooltips (`document.body`) so tooltips are never clipped by `.studio-card`.
 - `components/stage/` — Stage interface layer (`useStageModel.ts`), transient 60 FPS canvas adapter (`IsometricStageCanvas.tsx`), playback bar (`StagePlaybackBar.tsx`), and memoized view (`StageView.tsx`).
 - `components/topbar/` — TopBar interface layer (`useTopBarModel.ts`), emblem (`BrandMark.tsx`), and memoized view (`TopBarView.tsx`).
 - `components/kpi/` — KPI interface layer (`useKpiModel.ts`) and memoized view (`KpiView.tsx`).
 - `components/analytics/` — Analytics interface layer (`useAnalyticsModel.ts`), canvas adapters (`OccupancyChartCanvas.tsx`, `DailySalesChartCanvas.tsx`), and memoized view (`AnalyticsView.tsx`).
-- `components/ui/` — Domain-agnostic reusable UI primitives (`PillBadge`, `ChartCard`, `CanvasBox`, `CollapsibleCard`, `DataTable`, `MetricCard`, `ChipGroup`, `PopoverSelect`, `ActionButton`, `StatusPills`, `LegendList`, `LiveTicker`, `HoverTooltipCard`, `TabBar`, `RangeControl`, `DualRangeControl`, `SegmentedControl`, `ToggleSwitch`, `SummaryBox`).
-- `store/simulationStore.ts` — Unified root Zustand store owning simulation state, live OpEx recomputation, 60 FPS `tickFrame`, backward-compatible `localStorage` persistence, and feature UI state (with static-export-safe `persist` for `ledgerExpanded`).
+- `components/ui/` — Domain-agnostic reusable UI primitives (`PillBadge`, `ChartCard`, `CanvasBox`, `CollapsibleCard`, `DataTable`, `MetricCard`, `ChipGroup`, `PopoverSelect`, `ActionButton`, `StatusPills`, `LegendList`, `LiveTicker`, `HoverTooltipCard`, `TabBar`, `ValueStepper`, `RangeControl`, `DualRangeControl`, `SegmentedControl`, `ToggleSwitch`, `SummaryBox`) and `stepMath.ts`.
+- `store/simulationStore.ts` — Unified root Zustand store owning simulation state, centralized `masterConfig` (`lib/paramConfig.ts`), live OpEx recomputation, 60 FPS `tickFrame`, backward-compatible `localStorage` persistence, and feature UI state (with static-export-safe `persist` for `ledgerExpanded`).
+- `lib/paramConfig.ts` — Master parameter configuration registry (`min`, `max`, `stepSizeUnit`, `stepSizeCoarse`, `stepSizeFine`, hard engine rails, and clamping helpers).
 - `docs/architecture-plan.md` — Layered UI & Zustand architecture blueprint and phased rollout roadmap.
 - `lib/simulation.ts` — Core simulation engines (`capacity_distribution` + `capacity_distribution_tables`), currencies, presets, and `computeFinancialSummary`.
 - `lib/isometric-cafe.ts` — High-DPI orthographic 2:1 isometric café Canvas renderer.

@@ -97,6 +97,7 @@ export function useTopBarModel() {
   const changeCurrencyRaw = useSimulationStore((s) => s.changeCurrency);
   const resimulate = useSimulationStore((s) => s.resimulate);
   const exportCsv = useSimulationStore((s) => s.exportCsv);
+  const openSettings = useSimulationStore((s) => s.openSettings);
 
   const model = useMemo(
     () => buildTopBarViewModel(activePreset, currency),
@@ -132,5 +133,6 @@ export function useTopBarModel() {
     selectCurrency,
     resimulate,
     exportCsv,
+    openSettings,
   };
 }

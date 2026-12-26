@@ -91,15 +91,18 @@ components/
 │   ├── StagePlaybackBar.tsx       # Quantized scrubber, speed controls & Tour Month button
 │   └── StageView.tsx              # React.memo stage composition
 ├── studio/
-│   ├── paramInfo.ts               # All 27 parameter tooltip descriptions & impact notes
-│   ├── useStudioModel.ts          # Interface hooks + pure Schedule/Tables/Costs/Saved mappers
+│   ├── paramInfo.ts               # Parameter tooltip descriptions & impact notes
+│   ├── useStudioModel.ts          # Interface hooks + pure Schedule/Capacity/Costs/Saved mappers
 │   ├── ScheduleTabView.tsx        # Declarative Schedule tab
-│   ├── TablesTabView.tsx          # Declarative Tables tab
+│   ├── TablesTabView.tsx          # Declarative Capacity tab
 │   ├── CostsTabView.tsx           # Declarative Costs tab
 │   ├── ScenariosTabView.tsx       # Declarative Saved Scenarios tab
 │   └── StudioView.tsx             # React.memo sidebar shell
+├── settings/
+│   ├── useSettingsModel.ts        # Draft state, validation & master config interface hook
+│   └── SettingsDrawer.tsx         # Slide-over Master Parameter Configuration drawer
 ├── ParamInfoTooltip.tsx           # Portal-rendered hover/focus parameter info tooltips
-└── SalesForecastApp.tsx           # Prop-free client layout shell mounting the 5 views directly
+└── SalesForecastApp.tsx           # Prop-free client layout shell mounting the views + SettingsDrawer
 ```
 
 ---

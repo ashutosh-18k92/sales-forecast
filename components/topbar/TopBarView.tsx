@@ -22,6 +22,7 @@ const TopBarView = memo(function TopBarView() {
     selectCurrency,
     resimulate,
     exportCsv,
+    openSettings,
   } = useTopBarModel();
 
   return (
@@ -41,6 +42,24 @@ const TopBarView = memo(function TopBarView() {
 
         <ActionButton data={model.actions.resimulate} onClick={resimulate} />
         <ActionButton data={model.actions.exportCsv} onClick={exportCsv} />
+
+        <button
+          type="button"
+          className="btn-settings"
+          title="Master parameter configuration (bounds & step sizes)"
+          aria-label="Open master parameter settings"
+          onClick={openSettings}
+        >
+          <svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path
+              d="M8.32 2.75a1.75 1.75 0 0 1 3.36 0l.26.94a1.25 1.25 0 0 0 1.78.74l.86-.47a1.75 1.75 0 0 1 2.38 2.38l-.47.86a1.25 1.25 0 0 0 .74 1.78l.94.26a1.75 1.75 0 0 1 0 3.36l-.94.26a1.25 1.25 0 0 0-.74 1.78l.47.86a1.75 1.75 0 0 1-2.38 2.38l-.86-.47a1.25 1.25 0 0 0-1.78.74l-.26.94a1.75 1.75 0 0 1-3.36 0l-.26-.94a1.25 1.25 0 0 0-1.78-.74l-.86.47a1.75 1.75 0 0 1-2.38-2.38l.47-.86a1.25 1.25 0 0 0-.74-1.78l-.94-.26a1.75 1.75 0 0 1 0-3.36l.94-.26a1.25 1.25 0 0 0 .74-1.78l-.47-.86a1.75 1.75 0 0 1 2.38-2.38l.86.47a1.25 1.25 0 0 0 1.78-.74l.26-.94Z"
+              stroke="currentColor"
+              strokeWidth="1.45"
+              strokeLinejoin="round"
+            />
+            <circle cx="10" cy="10" r="2.6" stroke="currentColor" strokeWidth="1.45" />
+          </svg>
+        </button>
       </div>
     </header>
   );
