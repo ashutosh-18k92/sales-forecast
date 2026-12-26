@@ -51,7 +51,8 @@ flowchart TD
 
 ```text
 store/
-└── analyticsStore.ts              # Phase 1 slice-ready Zustand store (merges into app store later)
+├── analyticsStore.ts              # Slice-ready Zustand store for Analytics
+└── kpiStore.ts                    # Slice-ready Zustand store for KPI metrics
 
 components/
 ├── ui/                            # Generic, domain-agnostic UI primitives
@@ -59,34 +60,37 @@ components/
 │   ├── ChartCard.tsx              # Card shell (title, subtitle, PillBadge, body slot)
 │   ├── CanvasBox.tsx              # Responsive high-DPI <canvas> container + resize lifecycle
 │   ├── CollapsibleCard.tsx        # Accessible button-driven disclosure card (lazy body mount)
-│   └── DataTable.tsx              # Object-driven generic table (columns + formatted cells)
-├── analytics/                     # Phase 1 blueprint feature
+│   ├── DataTable.tsx              # Object-driven generic table (columns + formatted cells)
+│   └── MetricCard.tsx             # Object-driven KPI metric card (label, value, badge, subtitle)
+├── analytics/                     # Blueprint feature 1 (completed)
 │   ├── useAnalyticsModel.ts       # Interface hook + pure buildAnalyticsViewModel() mapper
 │   ├── OccupancyChartCanvas.tsx   # OccupancyChart adapter with transient 60 FPS simTime sub
 │   ├── DailySalesChartCanvas.tsx  # DailySalesChart adapter
 │   └── AnalyticsView.tsx          # React.memo declarative composition of UI primitives
-└── AnalyticsSection.tsx           # Thin prop-to-store sync bridge (keeps public API stable)
+├── kpi/                           # Blueprint feature 2 (completed)
+│   ├── useKpiModel.ts             # Interface hook + pure buildKpiCards() mapper
+│   └── KpiView.tsx                # React.memo 6-card grid composed from MetricCard
+├── AnalyticsSection.tsx           # Thin prop-to-store sync bridge (keeps public API stable)
+└── KpiGrid.tsx                    # Thin prop-to-store sync bridge (keeps public API stable)
 ```
 
 ---
 
 ## Phased Rollout Roadmap
 
-### Phase 1 — `AnalyticsSection` Blueprint *(Current)*
-- Install `zustand`.
-- Create `store/analyticsStore.ts` using a slice-ready pattern (`createAnalyticsSlice`) with persisted `ledgerExpanded` (`sales_forecast_analytics_ui_v1`, `skipHydration: true`).
-- Extract reusable UI primitives in `components/ui/`: `PillBadge`, `ChartCard`, `CanvasBox`, `CollapsibleCard`, `DataTable`.
-- Implement the interface layer (`useAnalyticsModel.ts` + pure `buildAnalyticsViewModel`), canvas adapters (`OccupancyChartCanvas`, `DailySalesChartCanvas`), and memoized `AnalyticsView`.
-- Convert `components/AnalyticsSection.tsx` into a thin prop-sync bridge so `SalesForecastApp.tsx` requires zero changes in Phase 1 while eliminating 60 FPS re-renders inside analytics.
+### Phase 1 — `AnalyticsSection` & `KpiGrid` Blueprints *(Completed)*
+- Installed `zustand`.
+- Created `store/analyticsStore.ts` (`createAnalyticsSlice` + persisted `ledgerExpanded`) and `store/kpiStore.ts` (`createKpiSlice`).
+- Extracted reusable UI primitives in `components/ui/`: `PillBadge`, `ChartCard`, `CanvasBox`, `CollapsibleCard`, `DataTable`, `MetricCard`.
+- Implemented interface layers (`useAnalyticsModel.ts`, `useKpiModel.ts`), canvas adapters, and memoized views (`AnalyticsView`, `KpiView`) behind thin prop-sync bridges (`AnalyticsSection.tsx`, `KpiGrid.tsx`) so `SalesForecastApp.tsx` requires zero changes yet and neither section re-renders at 60 FPS.
 
-### Phase 2 — Shared Simulation Store & Remaining Sections *(Future)*
-- Promote `params`, `currency`, `simResult`, `selectedDayIdx`, `simTime`, playback controls, and `savedScenarios` from `SalesForecastApp.tsx` into unified Zustand slices alongside `createAnalyticsSlice`.
-- Remove the prop-sync bridge in `AnalyticsSection.tsx` once the shared store is the single source of truth.
+### Phase 2 — Shared Simulation Store & Remaining Sections *(Next)*
+- Promote `params`, `currency`, `simResult`, `selectedDayIdx`, `simTime`, playback controls, and `savedScenarios` from `SalesForecastApp.tsx` into unified Zustand slices alongside `createAnalyticsSlice` and `createKpiSlice`.
+- Remove the prop-sync bridges in `AnalyticsSection.tsx` and `KpiGrid.tsx` once the shared store is the single source of truth.
 - Apply the same **Store → Interface Hook → `components/ui/`** pattern sequentially to:
-  1. `KpiGrid` (using a reusable `MetricCard` primitive)
-  2. `TopBar` (using reusable `ChipGroup` and `PopoverSelect` primitives)
-  3. `CafeStage` (connecting `IsometricCafeRenderer` via `CanvasBox` + transient `simTime` subscription)
-  4. `ParameterStudio` (using reusable `RangeControl`, `DualRangeControl`, `SegmentedControl`, and `ToggleSwitch` primitives)
+  1. `TopBar` (using reusable `ChipGroup` and `PopoverSelect` primitives)
+  2. `CafeStage` (connecting `IsometricCafeRenderer` via `CanvasBox` + transient `simTime` subscription)
+  3. `ParameterStudio` (using reusable `RangeControl`, `DualRangeControl`, `SegmentedControl`, and `ToggleSwitch` primitives)
 
 ---
 

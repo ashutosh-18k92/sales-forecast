@@ -27,11 +27,13 @@ Project-specific rules and conventions for the **Sales Forecast** repository.
 - `components/SalesForecastApp.tsx` — Top-level state, animation playback loop, and `localStorage` persistence.
 - `components/ParameterStudio.tsx` — Four tabs (`Schedule`, `Tables`, `Costs`, `Saved`) and parameter metadata (`PARAM_INFO`).
 - `components/ParamInfoTooltip.tsx` — Portal-rendered hover/focus info tooltips (`document.body`) so tooltips are never clipped by `.studio-card`.
-- `components/CafeStage.tsx`, `components/KpiGrid.tsx`, `components/TopBar.tsx` — Stage, 6-card KPI grid, and header controls.
+- `components/CafeStage.tsx`, `components/TopBar.tsx` — Isometric stage and header controls.
+- `components/KpiGrid.tsx` — Thin prop-to-Zustand bridge mounting `components/kpi/KpiView.tsx`.
+- `components/kpi/` — KPI interface layer (`useKpiModel.ts`) and memoized view (`KpiView.tsx`).
 - `components/AnalyticsSection.tsx` — Thin prop-to-Zustand bridge mounting `components/analytics/AnalyticsView.tsx`.
 - `components/analytics/` — Analytics interface layer (`useAnalyticsModel.ts`), canvas adapters (`OccupancyChartCanvas.tsx`, `DailySalesChartCanvas.tsx`), and memoized view (`AnalyticsView.tsx`).
-- `components/ui/` — Domain-agnostic reusable UI primitives (`PillBadge`, `ChartCard`, `CanvasBox`, `CollapsibleCard`, `DataTable`).
-- `store/analyticsStore.ts` — Slice-ready Zustand store with static-export-safe `persist` (`skipHydration: true`) and transient 60 FPS `simTime` subscriptions.
+- `components/ui/` — Domain-agnostic reusable UI primitives (`PillBadge`, `ChartCard`, `CanvasBox`, `CollapsibleCard`, `DataTable`, `MetricCard`).
+- `store/` — Slice-ready Zustand stores (`analyticsStore.ts` with static-export-safe `persist` + transient 60 FPS `simTime`, and `kpiStore.ts`).
 - `docs/architecture-plan.md` — Layered UI & Zustand architecture blueprint and phased rollout roadmap.
 - `lib/simulation.ts` — Core simulation engines (`capacity_distribution` + `capacity_distribution_tables`), currencies, presets, and `computeFinancialSummary`.
 - `lib/isometric-cafe.ts` — High-DPI orthographic 2:1 isometric café Canvas renderer.
