@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import type { TableHoverHit } from "@/lib/isometric-cafe";
 import { type CurrencyCode, type DayResult, formatAmount, formatClock } from "@/lib/simulation";
-import { useStageStore } from "@/store/stageStore";
+import { useSimulationStore } from "@/store/simulationStore";
 import type { ActionButtonData } from "@/components/ui/ActionButton";
 import type { HoverTooltipCardData } from "@/components/ui/HoverTooltipCard";
 import type { LegendListData } from "@/components/ui/LegendList";
@@ -209,9 +209,12 @@ export function buildPlaybackBarData(
  * Subscribes only to integer-minute updates so header pills update once per simulated minute.
  */
 export function useStageHeaderModel(): StageHeaderData | null {
-  const day = useStageStore((s) => s.day);
-  const totalDays = useStageStore((s) => s.totalDays);
-  const minuteIdx = useStageStore((s) => Math.floor(s.simTime));
+  const day = useSimulationStore((s) => {
+    if (!s.simResult) return null;
+    return s.simResult.days[s.selectedDayIdx] ?? s.simResult.days[0] ?? null;
+  });
+  const totalDays = useSimulationStore((s) => s.simResult?.days.length ?? 0);
+  const minuteIdx = useSimulationStore((s) => Math.floor(s.simTime));
 
   return useMemo(() => {
     if (!day) return null;
@@ -223,9 +226,12 @@ export function useStageHeaderModel(): StageHeaderData | null {
  * Subscribes only to integer-minute updates so the live ticker updates cleanly without 60 FPS churn.
  */
 export function useStageTickerModel(): LiveTickerItem[] {
-  const day = useStageStore((s) => s.day);
-  const currency = useStageStore((s) => s.currency);
-  const minuteIdx = useStageStore((s) => Math.floor(s.simTime));
+  const day = useSimulationStore((s) => {
+    if (!s.simResult) return null;
+    return s.simResult.days[s.selectedDayIdx] ?? s.simResult.days[0] ?? null;
+  });
+  const currency = useSimulationStore((s) => s.currency);
+  const minuteIdx = useSimulationStore((s) => Math.floor(s.simTime));
 
   return useMemo(() => {
     if (!day) return [];
@@ -237,8 +243,8 @@ export function useStageTickerModel(): LiveTickerItem[] {
  * Subscribes only to table hover state & currency.
  */
 export function useStageHoverTooltipModel(): HoverTooltipCardData | null {
-  const hoverHit = useStageStore((s) => s.hoverHit);
-  const currency = useStageStore((s) => s.currency);
+  const hoverHit = useSimulationStore((s) => s.hoverHit);
+  const currency = useSimulationStore((s) => s.currency);
 
   return useMemo(() => {
     const viewportW = typeof window !== "undefined" ? window.innerWidth : 1200;
@@ -250,18 +256,21 @@ export function useStageHoverTooltipModel(): HoverTooltipCardData | null {
  * Subscribes to quantized 0.5-min scrubber ticks (matching input step=0.5) & playback controls.
  */
 export function useStagePlaybackModel() {
-  const day = useStageStore((s) => s.day);
-  const scrubberTime = useStageStore((s) => Math.round(s.simTime * 2) / 2);
-  const playing = useStageStore((s) => s.playing);
-  const speed = useStageStore((s) => s.speed);
-  const tourMonth = useStageStore((s) => s.tourMonth);
+  const day = useSimulationStore((s) => {
+    if (!s.simResult) return null;
+    return s.simResult.days[s.selectedDayIdx] ?? s.simResult.days[0] ?? null;
+  });
+  const scrubberTime = useSimulationStore((s) => Math.round(s.simTime * 2) / 2);
+  const playing = useSimulationStore((s) => s.playing);
+  const speed = useSimulationStore((s) => s.speed);
+  const tourMonth = useSimulationStore((s) => s.tourMonth);
 
-  const scrub = useStageStore((s) => s.scrub);
-  const togglePlay = useStageStore((s) => s.togglePlay);
-  const prevDay = useStageStore((s) => s.prevDay);
-  const nextDay = useStageStore((s) => s.nextDay);
-  const changeSpeed = useStageStore((s) => s.changeSpeed);
-  const toggleTourMonth = useStageStore((s) => s.toggleTourMonth);
+  const scrub = useSimulationStore((s) => s.scrub);
+  const togglePlay = useSimulationStore((s) => s.togglePlay);
+  const prevDay = useSimulationStore((s) => s.prevDay);
+  const nextDay = useSimulationStore((s) => s.nextDay);
+  const changeSpeed = useSimulationStore((s) => s.changeSpeed);
+  const toggleTourMonth = useSimulationStore((s) => s.toggleTourMonth);
 
   const data = useMemo(() => {
     if (!day) return null;

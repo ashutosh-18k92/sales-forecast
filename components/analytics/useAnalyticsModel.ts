@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { type CurrencyCode, type DayResult, formatAmount, formatClock } from "@/lib/simulation";
-import { useAnalyticsStore } from "@/store/analyticsStore";
+import { EMPTY_DAYS, useSimulationStore } from "@/store/simulationStore";
 import type { ChartCardData } from "@/components/ui/ChartCard";
 import type { CollapsibleCardData } from "@/components/ui/CollapsibleCard";
 import type { DataTableColumn, DataTableData, DataTableRow } from "@/components/ui/DataTable";
@@ -103,11 +103,11 @@ export function buildAnalyticsViewModel(
  * Deliberately excludes simTime so 60 FPS animation ticks never re-render React UI.
  */
 export function useAnalyticsModel() {
-  const days = useAnalyticsStore((s) => s.days);
-  const selectedDayIdx = useAnalyticsStore((s) => s.selectedDayIdx);
-  const currency = useAnalyticsStore((s) => s.currency);
-  const ledgerExpanded = useAnalyticsStore((s) => s.ledgerExpanded);
-  const toggleLedger = useAnalyticsStore((s) => s.toggleLedger);
+  const days = useSimulationStore((s) => s.simResult?.days ?? EMPTY_DAYS);
+  const selectedDayIdx = useSimulationStore((s) => s.selectedDayIdx);
+  const currency = useSimulationStore((s) => s.currency);
+  const ledgerExpanded = useSimulationStore((s) => s.ledgerExpanded);
+  const toggleLedger = useSimulationStore((s) => s.toggleLedger);
 
   const model = useMemo(
     () => buildAnalyticsViewModel(days, selectedDayIdx, currency, ledgerExpanded),

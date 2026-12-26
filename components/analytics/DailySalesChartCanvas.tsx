@@ -2,24 +2,24 @@
 
 import { useCallback, useEffect, useRef } from "react";
 import { DailySalesChart } from "@/lib/charts";
-import { useAnalyticsStore } from "@/store/analyticsStore";
+import { EMPTY_DAYS, useSimulationStore } from "@/store/simulationStore";
 import CanvasBox, { type CanvasController } from "@/components/ui/CanvasBox";
 
 export default function DailySalesChartCanvas() {
-  const days = useAnalyticsStore((s) => s.days);
-  const selectedDayIdx = useAnalyticsStore((s) => s.selectedDayIdx);
-  const currency = useAnalyticsStore((s) => s.currency);
+  const days = useSimulationStore((s) => s.simResult?.days ?? EMPTY_DAYS);
+  const selectedDayIdx = useSimulationStore((s) => s.selectedDayIdx);
+  const currency = useSimulationStore((s) => s.currency);
 
   const chartRef = useRef<DailySalesChart | null>(null);
 
   const handleMount = useCallback((canvas: HTMLCanvasElement): CanvasController => {
     const chart = new DailySalesChart(canvas, (idx) => {
-      useAnalyticsStore.getState().selectDay(idx);
+      useSimulationStore.getState().selectDay(idx);
     });
     chartRef.current = chart;
 
-    const initial = useAnalyticsStore.getState();
-    chart.setData(initial.days, initial.selectedDayIdx, initial.currency);
+    const initial = useSimulationStore.getState();
+    chart.setData(initial.simResult?.days ?? EMPTY_DAYS, initial.selectedDayIdx, initial.currency);
 
     return {
       render: () => chart.render(),

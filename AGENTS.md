@@ -24,20 +24,15 @@ Project-specific rules and conventions for the **Sales Forecast** repository.
 
 - `app/layout.tsx` — Root layout, `<link>` Google Fonts (`Outfit`, `JetBrains Mono`), and `<Analytics />`.
 - `app/globals.css` — Monument Valley design tokens, layout grid, parameter studio, and tooltip styles.
-- `components/SalesForecastApp.tsx` — Top-level state, animation playback loop, and `localStorage` persistence.
-- `components/ParameterStudio.tsx` — Thin prop-to-Zustand bridge mounting `components/studio/StudioView.tsx`.
+- `components/SalesForecastApp.tsx` — Prop-free layout shell that hydrates `useSimulationStore` once on mount and mounts the 5 feature views directly.
 - `components/studio/` — Parameter metadata (`paramInfo.ts`), interface layer (`useStudioModel.ts`), four tab views (`ScheduleTabView.tsx`, `TablesTabView.tsx`, `CostsTabView.tsx`, `ScenariosTabView.tsx`), and memoized shell (`StudioView.tsx`).
 - `components/ParamInfoTooltip.tsx` — Portal-rendered hover/focus info tooltips (`document.body`) so tooltips are never clipped by `.studio-card`.
-- `components/CafeStage.tsx` — Thin prop-to-Zustand bridge mounting `components/stage/StageView.tsx`.
 - `components/stage/` — Stage interface layer (`useStageModel.ts`), transient 60 FPS canvas adapter (`IsometricStageCanvas.tsx`), playback bar (`StagePlaybackBar.tsx`), and memoized view (`StageView.tsx`).
-- `components/TopBar.tsx` — Thin prop-to-Zustand bridge mounting `components/topbar/TopBarView.tsx`.
 - `components/topbar/` — TopBar interface layer (`useTopBarModel.ts`), emblem (`BrandMark.tsx`), and memoized view (`TopBarView.tsx`).
-- `components/KpiGrid.tsx` — Thin prop-to-Zustand bridge mounting `components/kpi/KpiView.tsx`.
 - `components/kpi/` — KPI interface layer (`useKpiModel.ts`) and memoized view (`KpiView.tsx`).
-- `components/AnalyticsSection.tsx` — Thin prop-to-Zustand bridge mounting `components/analytics/AnalyticsView.tsx`.
 - `components/analytics/` — Analytics interface layer (`useAnalyticsModel.ts`), canvas adapters (`OccupancyChartCanvas.tsx`, `DailySalesChartCanvas.tsx`), and memoized view (`AnalyticsView.tsx`).
 - `components/ui/` — Domain-agnostic reusable UI primitives (`PillBadge`, `ChartCard`, `CanvasBox`, `CollapsibleCard`, `DataTable`, `MetricCard`, `ChipGroup`, `PopoverSelect`, `ActionButton`, `StatusPills`, `LegendList`, `LiveTicker`, `HoverTooltipCard`, `TabBar`, `RangeControl`, `DualRangeControl`, `SegmentedControl`, `ToggleSwitch`, `SummaryBox`).
-- `store/` — Slice-ready Zustand stores (`analyticsStore.ts` with static-export-safe `persist` + transient 60 FPS `simTime`, `kpiStore.ts`, `topBarStore.ts`, `stageStore.ts`, `studioStore.ts`).
+- `store/simulationStore.ts` — Unified root Zustand store owning simulation state, live OpEx recomputation, 60 FPS `tickFrame`, backward-compatible `localStorage` persistence, and feature UI state (with static-export-safe `persist` for `ledgerExpanded`).
 - `docs/architecture-plan.md` — Layered UI & Zustand architecture blueprint and phased rollout roadmap.
 - `lib/simulation.ts` — Core simulation engines (`capacity_distribution` + `capacity_distribution_tables`), currencies, presets, and `computeFinancialSummary`.
 - `lib/isometric-cafe.ts` — High-DPI orthographic 2:1 isometric café Canvas renderer.
@@ -51,5 +46,5 @@ Project-specific rules and conventions for the **Sales Forecast** repository.
 3. **Offline-safe builds**: Keep fonts loaded via `<link>` tags in `app/layout.tsx` rather than `next/font/google` so `npm run build` succeeds without external network access.
 4. **Non-scrollable parameter tabs**: The `Schedule`, `Tables`, and `Costs` tabs in `.studio-card` must fit cleanly inside the desktop viewport beside the isometric stage with no internal scrollbars (only the `Saved` tab may scroll).
 5. **Logical parameter grouping & tooltips**: Keep related parameter groups in separate tabs, and ensure every parameter control includes a `<ParamInfoTooltip />` describing what it means and what changes when adjusted.
-6. **Live OpEx recomputation**: Changing operational cost or margin parameters (`OPEX_ONLY_KEYS` in `SalesForecastApp.tsx`) must recalculate earnings and break-even live without re-rolling guest arrivals.
+6. **Live OpEx recomputation**: Changing operational cost or margin parameters (`OPEX_ONLY_KEYS` in `store/simulationStore.ts`) must recalculate earnings and break-even live without re-rolling guest arrivals.
 7. **Visual aesthetic**: Maintain the calm, classy Monument Valley–inspired palette and understated animations — avoid flashy or cluttered UI effects.

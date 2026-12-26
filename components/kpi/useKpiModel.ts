@@ -9,7 +9,7 @@ import {
   formatAmount,
   formatCompactAmount,
 } from "@/lib/simulation";
-import { useKpiStore } from "@/store/kpiStore";
+import { useSimulationStore } from "@/store/simulationStore";
 import type { MetricCardData } from "@/components/ui/MetricCard";
 
 /**
@@ -92,13 +92,16 @@ export function buildKpiCards(
  * Main interface hook connecting Zustand KPI store state to KpiView.
  */
 export function useKpiModel(): MetricCardData[] {
-  const summary = useKpiStore((s) => s.summary);
-  const day = useKpiStore((s) => s.day);
-  const params = useKpiStore((s) => s.params);
-  const currency = useKpiStore((s) => s.currency);
+  const summary = useSimulationStore((s) => s.simResult?.summary ?? null);
+  const day = useSimulationStore((s) => {
+    if (!s.simResult) return null;
+    return s.simResult.days[s.selectedDayIdx] ?? s.simResult.days[0] ?? null;
+  });
+  const params = useSimulationStore((s) => s.params);
+  const currency = useSimulationStore((s) => s.currency);
 
   return useMemo(() => {
-    if (!summary || !day || !params) return [];
+    if (!summary || !day) return [];
     return buildKpiCards(summary, day, params, currency);
   }, [summary, day, params, currency]);
 }

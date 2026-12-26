@@ -30,12 +30,18 @@ Built with **Next.js 15 (App Router, static export)**, **React 19**, **TypeScrip
 │   ├── layout.tsx               # Root layout, fonts, Vercel Web Analytics
 │   └── page.tsx                 # App entry point
 ├── components/
-│   ├── SalesForecastApp.tsx     # Top-level state, playback loop & localStorage
-│   ├── TopBar.tsx               # Presets, currency picker, re-simulate & CSV export
-│   ├── CafeStage.tsx            # Isometric canvas container & playback controls
-│   ├── ParameterStudio.tsx      # Viewport-fitted tabs: Schedule, Tables, Costs, Saved
-│   ├── KpiGrid.tsx              # 6-card KPI summary (sales, earnings, avg ticket, etc.)
-│   └── AnalyticsSection.tsx     # Occupancy/daily charts & verbatim Event Ledger
+│   ├── SalesForecastApp.tsx     # Prop-free client shell hydrating Zustand store on mount
+│   ├── ParamInfoTooltip.tsx     # Portal hover/focus info tooltips for all 27 parameters
+│   ├── ui/                      # 19 domain-agnostic reusable UI primitives
+│   ├── topbar/                  # Header interface hook, monument emblem & view
+│   ├── stage/                   # Isometric canvas adapter (transient 60 FPS), playback & view
+│   ├── studio/                  # Schedule, Tables, Costs & Saved tabs + param metadata
+│   ├── kpi/                     # 6-card KPI view-model & grid view
+│   └── analytics/               # Occupancy/daily chart adapters, ledger mapper & view
+├── store/
+│   └── simulationStore.ts       # Unified Zustand root store + localStorage persistence
+├── docs/
+│   └── architecture-plan.md     # Layered UI & Zustand architecture reference
 ├── lib/
 │   ├── simulation.ts            # Classic & Realistic Table engines + OpEx P&L math
 │   ├── isometric-cafe.ts        # High-DPI orthographic 2:1 isometric Canvas renderer

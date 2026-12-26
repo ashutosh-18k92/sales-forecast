@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo } from "react";
 import { CURRENCIES, type CurrencyCode, PRESETS, type PresetConfig } from "@/lib/simulation";
-import { useTopBarStore } from "@/store/topBarStore";
+import { useSimulationStore } from "@/store/simulationStore";
 import type { ActionButtonData } from "@/components/ui/ActionButton";
 import type { ChipGroupData } from "@/components/ui/ChipGroup";
 import type { PopoverSelectData } from "@/components/ui/PopoverSelect";
@@ -88,15 +88,15 @@ export function buildTopBarViewModel(
  * Main interface hook connecting Zustand TopBar store state & actions to TopBarView.
  */
 export function useTopBarModel() {
-  const activePreset = useTopBarStore((s) => s.activePreset);
-  const currency = useTopBarStore((s) => s.currency);
-  const currencyMenuOpen = useTopBarStore((s) => s.currencyMenuOpen);
-  const toggleCurrencyMenu = useTopBarStore((s) => s.toggleCurrencyMenu);
-  const setCurrencyMenuOpen = useTopBarStore((s) => s.setCurrencyMenuOpen);
-  const selectPresetRaw = useTopBarStore((s) => s.selectPreset);
-  const changeCurrencyRaw = useTopBarStore((s) => s.changeCurrency);
-  const resimulate = useTopBarStore((s) => s.resimulate);
-  const exportCsv = useTopBarStore((s) => s.exportCsv);
+  const activePreset = useSimulationStore((s) => s.activePreset);
+  const currency = useSimulationStore((s) => s.currency);
+  const currencyMenuOpen = useSimulationStore((s) => s.currencyMenuOpen);
+  const toggleCurrencyMenu = useSimulationStore((s) => s.toggleCurrencyMenu);
+  const setCurrencyMenuOpen = useSimulationStore((s) => s.setCurrencyMenuOpen);
+  const selectPresetRaw = useSimulationStore((s) => s.selectPreset);
+  const changeCurrencyRaw = useSimulationStore((s) => s.changeCurrency);
+  const resimulate = useSimulationStore((s) => s.resimulate);
+  const exportCsv = useSimulationStore((s) => s.exportCsv);
 
   const model = useMemo(
     () => buildTopBarViewModel(activePreset, currency),

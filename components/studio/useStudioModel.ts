@@ -10,7 +10,7 @@ import {
   formatAmount,
   formatCompactAmount,
 } from "@/lib/simulation";
-import { type StudioTab, useStudioStore } from "@/store/studioStore";
+import { type StudioTab, useSimulationStore } from "@/store/simulationStore";
 import type { DualRangeControlData } from "@/components/ui/DualRangeControl";
 import type { RangeControlData } from "@/components/ui/RangeControl";
 import type { SegmentedControlData } from "@/components/ui/SegmentedControl";
@@ -535,9 +535,9 @@ export function buildScenariosTabModel(
 }
 
 export function useStudioTabsModel() {
-  const activeTab = useStudioStore((s) => s.activeTab);
-  const savedCount = useStudioStore((s) => s.savedScenarios.length);
-  const changeTabRaw = useStudioStore((s) => s.changeTab);
+  const activeTab = useSimulationStore((s) => s.activeTab);
+  const savedCount = useSimulationStore((s) => s.savedScenarios.length);
+  const changeTabRaw = useSimulationStore((s) => s.changeTab);
 
   const tabs = useMemo(() => buildStudioTabs(savedCount), [savedCount]);
   const selectTab = useCallback(
@@ -553,11 +553,11 @@ export function useStudioTabsModel() {
 }
 
 export function useScheduleTabModel() {
-  const active = useStudioStore((s) => s.activeTab === "schedule");
-  const params = useStudioStore((s) => s.params);
-  const currency = useStudioStore((s) => s.currency);
-  const updateParam = useStudioStore((s) => s.updateParam);
-  const changeTab = useStudioStore((s) => s.changeTab);
+  const active = useSimulationStore((s) => s.activeTab === "schedule");
+  const params = useSimulationStore((s) => s.params);
+  const currency = useSimulationStore((s) => s.currency);
+  const updateParam = useSimulationStore((s) => s.updateParam);
+  const changeTab = useSimulationStore((s) => s.changeTab);
 
   const model = useMemo(() => buildScheduleTabModel(params, currency), [params, currency]);
   const jumpToTables = useCallback(() => changeTab("tables"), [changeTab]);
@@ -566,11 +566,11 @@ export function useScheduleTabModel() {
 }
 
 export function useTablesTabModel() {
-  const active = useStudioStore((s) => s.activeTab === "tables");
-  const params = useStudioStore((s) => s.params);
-  const summary = useStudioStore((s) => s.summary);
-  const updateParam = useStudioStore((s) => s.updateParam);
-  const updatePartyCornerSeats = useStudioStore((s) => s.updatePartyCornerSeats);
+  const active = useSimulationStore((s) => s.activeTab === "tables");
+  const params = useSimulationStore((s) => s.params);
+  const summary = useSimulationStore((s) => s.simResult?.summary ?? null);
+  const updateParam = useSimulationStore((s) => s.updateParam);
+  const updatePartyCornerSeats = useSimulationStore((s) => s.updatePartyCornerSeats);
 
   const model = useMemo(
     () => (summary ? buildTablesTabModel(params, summary) : null),
@@ -590,11 +590,11 @@ export function useTablesTabModel() {
 }
 
 export function useCostsTabModel() {
-  const active = useStudioStore((s) => s.activeTab === "costs");
-  const params = useStudioStore((s) => s.params);
-  const summary = useStudioStore((s) => s.summary);
-  const currency = useStudioStore((s) => s.currency);
-  const updateParam = useStudioStore((s) => s.updateParam);
+  const active = useSimulationStore((s) => s.activeTab === "costs");
+  const params = useSimulationStore((s) => s.params);
+  const summary = useSimulationStore((s) => s.simResult?.summary ?? null);
+  const currency = useSimulationStore((s) => s.currency);
+  const updateParam = useSimulationStore((s) => s.updateParam);
 
   const model = useMemo(
     () => (summary ? buildCostsTabModel(params, summary, currency) : null),
@@ -605,14 +605,14 @@ export function useCostsTabModel() {
 }
 
 export function useScenariosTabModel() {
-  const active = useStudioStore((s) => s.activeTab === "scenarios");
-  const savedScenarios = useStudioStore((s) => s.savedScenarios);
-  const currency = useStudioStore((s) => s.currency);
-  const scenarioName = useStudioStore((s) => s.scenarioName);
-  const setScenarioName = useStudioStore((s) => s.setScenarioName);
-  const submitSaveScenario = useStudioStore((s) => s.submitSaveScenario);
-  const loadScenario = useStudioStore((s) => s.loadScenario);
-  const deleteScenario = useStudioStore((s) => s.deleteScenario);
+  const active = useSimulationStore((s) => s.activeTab === "scenarios");
+  const savedScenarios = useSimulationStore((s) => s.savedScenarios);
+  const currency = useSimulationStore((s) => s.currency);
+  const scenarioName = useSimulationStore((s) => s.scenarioName);
+  const setScenarioName = useSimulationStore((s) => s.setScenarioName);
+  const submitSaveScenario = useSimulationStore((s) => s.submitSaveScenario);
+  const loadScenario = useSimulationStore((s) => s.loadScenario);
+  const deleteScenario = useSimulationStore((s) => s.deleteScenario);
 
   const items = useMemo(
     () => buildScenariosTabModel(savedScenarios, currency),

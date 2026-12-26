@@ -2,16 +2,19 @@
 
 import { memo, useEffect, useRef } from "react";
 import { IsometricCafeRenderer } from "@/lib/isometric-cafe";
-import { useStageStore } from "@/store/stageStore";
+import { useSimulationStore } from "@/store/simulationStore";
 
 /**
- * Imperative canvas adapter pairing IsometricCafeRenderer with Zustand.
+ * Imperative canvas adapter pairing IsometricCafeRenderer with the root Zustand store.
  * Subscribes transiently to simTime so 60 FPS frame updates stay strictly in Canvas 2D.
  */
 const IsometricStageCanvas = memo(function IsometricStageCanvas() {
-  const day = useStageStore((s) => s.day);
-  const params = useStageStore((s) => s.params);
-  const currency = useStageStore((s) => s.currency);
+  const day = useSimulationStore((s) => {
+    if (!s.simResult) return null;
+    return s.simResult.days[s.selectedDayIdx] ?? s.simResult.days[0] ?? null;
+  });
+  const params = useSimulationStore((s) => s.params);
+  const currency = useSimulationStore((s) => s.currency);
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rendererRef = useRef<IsometricCafeRenderer | null>(null);
@@ -21,18 +24,21 @@ const IsometricStageCanvas = memo(function IsometricStageCanvas() {
     if (!canvas) return;
 
     const renderer = new IsometricCafeRenderer(canvas, {
-      onHoverTable: (hit) => useStageStore.getState().setHoverHit(hit),
+      onHoverTable: (hit) => useSimulationStore.getState().setHoverHit(hit),
     });
     rendererRef.current = renderer;
 
-    const initial = useStageStore.getState();
-    if (initial.day && initial.params) {
-      renderer.setDay(initial.day, initial.params);
+    const initial = useSimulationStore.getState();
+    const initialDay = initial.simResult
+      ? initial.simResult.days[initial.selectedDayIdx] ?? initial.simResult.days[0] ?? null
+      : null;
+    if (initialDay) {
+      renderer.setDay(initialDay, initial.params);
     }
     renderer.setCurrency(initial.currency);
     renderer.setSimTime(initial.simTime);
 
-    const unsubscribeSimTime = useStageStore.subscribe((state, prevState) => {
+    const unsubscribeSimTime = useSimulationStore.subscribe((state, prevState) => {
       if (state.simTime !== prevState.simTime) {
         renderer.setSimTime(state.simTime);
       }
@@ -43,7 +49,7 @@ const IsometricStageCanvas = memo(function IsometricStageCanvas() {
     const loop = (nowMs: number) => {
       const dt = lastMs ? Math.min(0.05, (nowMs - lastMs) / 1000) : 0.016;
       lastMs = nowMs;
-      useStageStore.getState().tickFrame(dt);
+      useSimulationStore.getState().tickFrame(dt);
       renderer.render(dt);
       rafId = requestAnimationFrame(loop);
     };
@@ -58,7 +64,7 @@ const IsometricStageCanvas = memo(function IsometricStageCanvas() {
   }, []);
 
   useEffect(() => {
-    if (!rendererRef.current || !day || !params) return;
+    if (!rendererRef.current || !day) return;
     rendererRef.current.setDay(day, params);
   }, [day, params]);
 
