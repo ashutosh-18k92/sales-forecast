@@ -58,7 +58,6 @@ export interface CostsTabModel {
   gasBill: RangeControlData;
   profitMargin: RangeControlData;
   taxRate: RangeControlData;
-  summaryBox: SummaryBoxData;
 }
 
 export interface ScenarioCardData {
@@ -342,17 +341,13 @@ export function buildTablesTabModel(
 }
 
 /**
- * Pure mapper building typed control & P&L summary objects for the Costs tab.
+ * Pure mapper building typed control objects for the Costs tab.
  */
 export function buildCostsTabModel(
   params: SimulationParams,
-  summary: SimulationSummary,
   currency: CurrencyCode,
   mc: MasterParamConfig = DEFAULT_MASTER_CONFIG
 ): CostsTabModel {
-  const isLoss = summary.estimatedMonthlyEarnings < 0;
-  const fmtSigned = (v: number) => `${v < 0 ? "−" : "+"}${formatAmount(Math.abs(v), currency)}`;
-
   return {
     payrollHeading: `Staffing & Payroll (${formatAmount(
       params.STAFF_COUNT * params.AVG_STAFF_SALARY,
@@ -413,28 +408,6 @@ export function buildCostsTabModel(
       ...mc.TAX_RATE,
       value: params.TAX_RATE,
       info: PARAM_INFO.TAX_RATE,
-    },
-    summaryBox: {
-      tone: isLoss ? "loss" : "cost",
-      rows: [
-        {
-          id: "gross-profit",
-          label: `Gross Profit (${params.PROFIT_MARGIN}%)`,
-          value: formatAmount(summary.grossProfit, currency),
-        },
-        {
-          id: "opex-taxes",
-          label: "OpEx + Taxes",
-          value: `−${formatAmount(summary.totalOperationalCost, currency)}`,
-        },
-        {
-          id: "net-earnings",
-          label: "Est. Monthly Earnings",
-          value: fmtSigned(summary.estimatedMonthlyEarnings),
-          emphasized: true,
-          dividerBefore: true,
-        },
-      ],
     },
   };
 }
@@ -536,14 +509,13 @@ export function useTablesTabModel() {
 export function useCostsTabModel() {
   const active = useSimulationStore((s) => s.activeTab === "costs");
   const params = useSimulationStore((s) => s.params);
-  const summary = useSimulationStore((s) => s.simResult?.summary ?? null);
   const currency = useSimulationStore((s) => s.currency);
   const masterConfig = useSimulationStore((s) => s.masterConfig);
   const updateParam = useSimulationStore((s) => s.updateParam);
 
   const model = useMemo(
-    () => (summary ? buildCostsTabModel(params, summary, currency, masterConfig) : null),
-    [params, summary, currency, masterConfig]
+    () => buildCostsTabModel(params, currency, masterConfig),
+    [params, currency, masterConfig]
   );
 
   return { active, model, updateParam };

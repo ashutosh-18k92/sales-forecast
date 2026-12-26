@@ -2,12 +2,10 @@
 
 import { memo } from "react";
 import RangeControl from "@/components/ui/RangeControl";
-import SummaryBox from "@/components/ui/SummaryBox";
 import { useCostsTabModel } from "./useStudioModel";
 
 const CostsTabView = memo(function CostsTabView() {
   const { active, model, updateParam } = useCostsTabModel();
-  if (!model) return null;
 
   return (
     <div className={`studio-pane studio-pane-params${active ? " active" : ""}`}>
@@ -40,8 +38,6 @@ const CostsTabView = memo(function CostsTabView() {
         />
         <RangeControl data={model.taxRate} onChange={(v) => updateParam("TAX_RATE", v)} />
       </div>
-
-      <SummaryBox data={model.summaryBox} />
     </div>
   );
 });
