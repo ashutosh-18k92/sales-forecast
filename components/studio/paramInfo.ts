@@ -16,7 +16,7 @@ export const PARAM_INFO = {
   MAX_SITTING_CAPACITY: {
     label: "Seating Capacity",
     description:
-      "Total seat pool available in Classic Pool (index.js) mode where any empty seat fills immediately.",
+      "Total seat pool available in Classic Pool mode where any empty seat fills immediately.",
     impact:
       "More seats reduce turned-away parties during rush windows and lift peak occupancy and sales.",
   },
@@ -76,7 +76,7 @@ export const PARAM_INFO = {
   SEATING_MODE: {
     label: "Seating Model",
     description:
-      "Choose Realistic Tables (exclusive tables, joining, Party Corner, friend reunions) or Classic Pool (original index.js shared seat pool).",
+      "Choose Realistic Tables (exclusive tables, joining, Party Corner, friend reunions) or Classic Pool (shared seat pool).",
     impact:
       "Classic Pool shows a theoretical upper bound where every vacant seat fills immediately; Realistic Tables reveals locked-seat waste and real-world turnaways.",
   },

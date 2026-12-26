@@ -248,11 +248,11 @@ export function buildTablesTabModel(
       activeId: params.SEATING_MODE,
       options: [
         { id: "tables", label: "Realistic Tables" },
-        { id: "classic", label: "Classic Pool (index.js)" },
+        { id: "classic", label: "Classic Pool" },
       ],
       caption: isTablesMode
         ? "Exclusive tables, mixed joining for parties < 10, advance-booked Party Corner for 10+, and friend reunions."
-        : "Original index.js seat-pool model: any vacant seat can be immediately filled by arriving guests.",
+        : "Shared seat-pool model: any vacant seat can be immediately filled by arriving guests.",
     },
     classicCapacity: {
       id: "p_MAX_SITTING_CAPACITY",

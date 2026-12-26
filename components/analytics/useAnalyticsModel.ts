@@ -52,9 +52,7 @@ export function buildAnalyticsViewModel(
   };
 
   const ledgerCard: CollapsibleCardData = {
-    title: "Simulation Event Ledger (Verbatim",
-    titleCode: "index.js",
-    titleSuffix: "Output)",
+    title: "Simulation Event Ledger",
     subtitle: `Day ${day.dayNumber}: ${day.rows.length} recorded capacity events · ops=${day.opsMinutes}m · ingress=${day.avg_ingress}m · egress=${day.avg_egress}m`,
     expandLabel: "Expand Table ▾",
     collapseLabel: "Collapse Table ▴",
